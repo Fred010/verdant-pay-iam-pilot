@@ -6,7 +6,10 @@ if [[ $# -lt 1 ]]; then
   exit 1
 fi
 
-UPN="$1"
+RAW_USER="${1%%@*}"
+DOMAIN=$(az ad user list --query "[].userPrincipalName" -o tsv | grep "onmicrosoft.com" | head -n 1 | cut -d'@' -f2)
+UPN="${RAW_USER}@${DOMAIN}"
+echo "Resolved target UPN: $UPN"
 REVIEWER="${2:-Frederick-Baafi-Lead}"
 TS=$(date -u +"%Y%m%d-%H%M%S")
 ISO_TIME=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
