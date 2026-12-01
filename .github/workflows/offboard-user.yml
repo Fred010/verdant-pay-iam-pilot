@@ -1,0 +1,58 @@
+name: 02 - Offboard Departed User & Capture Evidence
+
+on:
+  workflow_dispatch:
+    inputs:
+      simulate_leaver_first:
+        description: 'Create simulated departed engineer (D12) before revoking?'
+        required: true
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+      user_upn:
+        description: 'Target User UPN (e.g., vp-departed-eng@://onmicrosoft.com)'
+        required: true
+        type: string
+      reviewer_name:
+        description: 'Reviewer executing/verifying offboarding'
+        required: true
+        default: 'Frederick-Baafi-CI'
+        type: string
+
+concurrency:
+  group: verdantpay-azure-offboarding
+  cancel-in-progress: false
+
+jobs:
+  offboard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: "[D12] Simulate Departed Engineer (Optional)"
+        if: ${{ inputs.simulate_leaver_first == 'true' }}
+        run: |
+          chmod +x ./scripts/simulate-leaver.sh
+          ./scripts/simulate-leaver.sh
+
+      - name: "[D13-D16] Execute Revocation & Capture Evidence"
+        run: |
+          chmod +x ./scripts/revoke.sh
+          ./scripts/revoke.sh "${{ inputs.user_upn }}" "${{ inputs.reviewer_name }}"
+
+      - name: Upload Offboarding Evidence Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: offboarding-evidence-${{ github.run_number }}
+          path: evidence/offboarding/
+          if-no-files-found: warn
+

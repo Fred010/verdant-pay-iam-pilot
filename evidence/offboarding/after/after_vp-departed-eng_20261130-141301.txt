@@ -1,0 +1,16 @@
+==================================================================
+OFFBOARDING SNAPSHOT [AFTER] — vp-departed-eng@nharnaquajogmail.onmicrosoft.com
+Object ID : 15dc491a-349d-4334-b344-a69413155cdc
+Timestamp : 2026-11-30T14:13:57Z
+==================================================================
+
+ ACCOUNT SIGN-IN STATUS:
+UPN
+------------------------------------------------
+vp-departed-eng@nharnaquajogmail.onmicrosoft.com
+
+ ENTRA ID GROUP MEMBERSHIPS:
+
+
+ DIRECT & INHERITED AZURE RBAC ROLE ASSIGNMENTS (ALL SCOPES):
+
